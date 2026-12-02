@@ -15,6 +15,13 @@
                                                         +---------------------------+
 ```
 
+## 效果预览
+
+| Cloth — 横杆挂旗 · 印花布料 | Water — 溪流冲刷 · 菲涅尔反射 |
+|:---:|:---:|
+| [![布料模拟](docs/cloth_final.jpg)](docs/cloth_final.jpg) | [![水流模拟](docs/water_final.jpg)](docs/water_final.jpg) |
+| Verlet + PBD 悬链约束，风压推动旗面起伏 | 浅水方程通量模型，水流绕过石块的湍流与泡沫 |
+
 ## 两个实验
 
 | 场景 | 物理模型 | 渲染重点 |
@@ -111,6 +118,9 @@ src/
     water_scene.h/.cpp  水流实验（河床、蜿蜒河道、地形裙边）
 assets/
   flag.png              旗面印花（原图 flag_raw.png 见下方说明）
+docs/
+  cloth_final.jpg       布料实验预览图
+  water_final.jpg       水流实验预览图
 tools/
   bmp2png.py            把渲染出的 BMP 转 PNG，方便预览
   clean_flag.py         去掉截图里残留的圆形按钮，重建徽章边缘
