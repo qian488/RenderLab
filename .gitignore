@@ -1,0 +1,15 @@
+# 构建产物
+build/
+bin/
+
+# 渲染输出（可随时用 --frames 重新生成）
+out/
+
+# MSVC / VS
+.vs/
+*.user
+*.obj
+*.pdb
+*.ilk
+
+/.workbuddy/
