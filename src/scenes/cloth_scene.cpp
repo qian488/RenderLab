@@ -70,44 +70,6 @@ void buildPole(Mesh& m, const Vec3& base, float radius, float height, int seg, f
     }
 }
 
-// 任意两端的圆柱（旗杆、横杆共用）
-void buildCylinder(Mesh& m, const Vec3& a, const Vec3& b, float radius, int seg) {
-    m.verts.clear();
-    m.tris.clear();
-    m.mat.type = MatType::Diffuse;
-    m.mat.albedo = Vec3(0.33f, 0.34f, 0.36f);
-    m.mat.specPower = 110.0f;
-    m.mat.specStrength = 0.55f;
-    m.mat.receiveShadow = true;
-    m.castShadow = true;
-
-    Vec3 axis = normalize(b - a);
-    Vec3 tmp = std::fabs(axis.y) < 0.9f ? Vec3(0.0f, 1.0f, 0.0f) : Vec3(1.0f, 0.0f, 0.0f);
-    Vec3 e0 = normalize(cross(tmp, axis));
-    Vec3 e1 = cross(axis, e0);
-
-    for (int i = 0; i <= seg; ++i) {
-        float ang = static_cast<float>(i) / seg * 2.0f * kPi;
-        Vec3 d = e0 * std::cos(ang) + e1 * std::sin(ang);
-        Vertex v0, v1;
-        v0.pos = a + d * radius;
-        v0.normal = d;
-        v0.uv = Vec2(static_cast<float>(i) / seg, 0.0f);
-        v1.pos = b + d * radius;
-        v1.normal = d;
-        v1.uv = Vec2(static_cast<float>(i) / seg, 1.0f);
-        m.verts.push_back(v0);
-        m.verts.push_back(v1);
-    }
-    for (int i = 0; i < seg; ++i) {
-        uint32_t a0 = static_cast<uint32_t>(i * 2);
-        uint32_t b0 = a0 + 1;
-        uint32_t c0 = a0 + 2;
-        uint32_t d0 = a0 + 3;
-        m.tris.insert(m.tris.end(), {a0, c0, b0, b0, c0, d0});
-    }
-}
-
 } // namespace
 
 ClothScene::ClothScene() {
@@ -122,7 +84,7 @@ ClothScene::ClothScene() {
     cam_.target = Vec3(0.80f, 0.06f, 0.0f);
     cam_.yaw = 0.34f;
     cam_.pitch = 0.09f;
-    cam_.dist = 2.34f;
+    cam_.dist = 2.62f;
     cam_.fovDeg = 40.0f;
 
     cloth_.nx = 49;
@@ -135,12 +97,10 @@ ClothScene::ClothScene() {
     cloth_.sphereCenter = Vec3(0.66f, -0.30f, -0.16f);
     cloth_.sphereRadius = 0.27f;
     cloth_.sphereEnabled = false;
-    cloth_.pinTopEdge = true; // 顶边挂在横杆上
-    cloth_.windStrength = 2.6f;
-    cloth_.windDir = Vec3(0.30f, 0.02f, 0.95f); // 风斜吹布面：柔和鼓起 + 行波
-    cloth_.swingSpring = 0.0f;
-    cloth_.windTurbulence = 0.40f;
-    cloth_.bendStiffness = 0.28f; // 印花帆布：抗弯更强，图案不会被揉皱
+    cloth_.windStrength = 10.0f;
+    cloth_.windDir = Vec3(0.97f, 0.02f, 0.22f); // 沿杆外吹：旗面在杆右侧展开，正对镜头
+    cloth_.windTurbulence = 0.55f;
+    cloth_.bendStiffness = 0.20f; // 印花帆布：抗弯稍强，图案不会被揉皱
     cloth_.damping = 0.962f;
     cloth_.iterations = 14;
     cloth_.substeps = 3;
@@ -167,7 +127,7 @@ ClothScene::ClothScene() {
     clothMesh_.mat.specPower = 26.0f;
     clothMesh_.mat.specStrength = 0.07f;
     clothMesh_.mat.twoSided = true;
-    clothMesh_.mat.receiveShadow = true;
+    clothMesh_.mat.receiveShadow = false; // 薄布自阴影易出锯齿，只投影不接收
     clothMesh_.castShadow = true;
     if (hasTexture_) {
         const float af = cloth_.width / cloth_.height;                              // 旗面长宽比
@@ -244,8 +204,6 @@ void ClothScene::build(std::vector<Mesh>& out) {
 
     buildPole(pole_, Vec3(-0.02f, -1.15f, 0.0f), 0.032f, 2.0f, 18, 0.0f);
     out.push_back(pole_);
-    buildCylinder(bar_, Vec3(-0.03f, 0.566f, 0.0f), Vec3(1.62f, 0.566f, 0.0f), 0.026f, 14);
-    out.push_back(bar_);
 
     cloth_.buildMesh(clothMesh_);
     out.push_back(clothMesh_);

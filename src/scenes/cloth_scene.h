@@ -32,7 +32,7 @@ private:
     ClothSim cloth_;
     OrbitCamera cam_;
     Env env_;
-    Mesh clothMesh_, ground_, pole_, bar_;
+    Mesh clothMesh_, ground_, pole_;
     Texture flagTex_;
     bool hasTexture_ = false;
     Vec3 planeNormal_{0.0f, 0.0f, -1.0f};

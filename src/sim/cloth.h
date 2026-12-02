@@ -31,7 +31,6 @@ public:
     float surfaceDensity = 0.19f; // 面料面密度 kg/m^2
     float bendStiffness = 0.10f; // 抗弯刚度（印花布/帆布更硬）
     float swingSpring = 0.0f;    // 绕杆摆角的回复强度（挂环摩擦/自重）
-    bool pinTopEdge = false;     // 顶边一并固定（横杆挂旗）
     int substeps = 3;
     int iterations = 10;
 

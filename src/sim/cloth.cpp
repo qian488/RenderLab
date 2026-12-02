@@ -60,20 +60,11 @@ void ClothSim::reset() {
         }
     }
 
-    // 左侧一列固定（旗杆）
+    // 左侧一列固定：模拟旗子整条旗边缝在旗杆上（旗杆是竖直的，不是横杆）
     for (int y = 0; y < ny; ++y) {
         int i = y * nx;
         invMass_[i] = 0.0f;
         pins_.push_back(i);
-    }
-    // 顶边固定（横杆）：去掉绕杆的自由摆动，布面始终朝向观众
-    if (pinTopEdge) {
-        for (int x = 0; x < nx; ++x) {
-            int i = x;
-            if (invMass_[i] == 0.0f) continue;
-            invMass_[i] = 0.0f;
-            pins_.push_back(i);
-        }
     }
 
     grabbing = false;
